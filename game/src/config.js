@@ -37,6 +37,19 @@ export const PALETTE = {
   keeperBeard: '#e8e4da',
   catOrange: '#d98a3d',
   catCream: '#f2d8a7',
+  // Mira, the Meridian's mate: teal oilskin, yellow sou'wester hat.
+  miraCoat: '#2e6b5e',
+  miraHat: '#e8c33a',
+  miraSkin: '#d9a06f',
+  miraHair: '#3a2418',
+  // The rocky shore: wet sand, grey rock, storm sea, tower stone.
+  shoreSand: '#5a4a38',
+  shoreSandDark: '#3d3125',
+  rockGrey: '#5a5f6a',
+  rockDark: '#3a3e48',
+  towerStone: '#4a4a55',
+  towerDark: '#33333e',
+  foam: '#dfe9f2',
   ink: '#1c1410',
   paper: '#f3e6c8',
   paperDark: '#d9c69a',
@@ -75,6 +88,16 @@ export const ITEMS = {
     id: 'fish',
     name: 'Dried fish',
     blurb: 'Kiki the cat would kill for this.',
+  },
+  rope: {
+    id: 'rope',
+    name: 'Coiled rope',
+    blurb: 'Strong hemp, salt-stiff. Good for hauling.',
+  },
+  compass: {
+    id: 'compass',
+    name: 'Compass',
+    blurb: "Mira's thanks. It always points home.",
   },
 };
 
@@ -132,11 +155,53 @@ export const LINES = {
   wickTrim:
     'NARA: (trims the wick short) Clean and even. A trimmed wick burns bright.',
   lampLit:
-    'NARA: The beam sweeps the sea — and there she is! The ship, safe in the light!',
+    'NARA: The beam sweeps the sea — the ship is safe! But wait… someone is stranded on the rocks below! I have to get down there.',
+  // The rescue on the shore: the lamp is lit, the beam shows a sailor on
+  // the rocks, and the rope is the only way to reach her.
+  keeperLampLit:
+    'PAK DARMA: The lamp burns! But the beam shows a sailor on the rocks — take the rope from the lamp room and go down the cliff path, child. Quick now.',
+  keeperWin:
+    'PAK DARMA: The ship is safe, and you brought home a sailor and a compass. The lantern has a new keeper’s tale tonight.',
+  paintingLook:
+    'PAINTING: The lighthouse in fair weather, white against a blue sky. Pak Darma painted it himself, back when the sea was kind.',
+  clockLook:
+    'CLOCK: The old wall clock ticks on, half an hour slow. Time means little when the lamp is dead.',
+  gaugeLook:
+    'GAUGE: The brass pressure gauge. The needle trembles just above empty — the lamp has been drinking air.',
+  ropeBeforeLamp:
+    'NARA: The rope can wait — the lamp comes first.',
+  takeRope:
+    'NARA: (takes the coiled rope) Strong hemp, salt-stiff. Good for hauling.',
+  cliffPathLocked:
+    'NARA: The cliff path is pitch dark. The lamp must burn first — then I can see the rocks below.',
+  cliffPathGo:
+    'NARA: Down the cliff path, to the shore. The beam will light the way.',
+  shoreArrive:
+    'NARA: The shore, at last. The Meridian rides at anchor — and someone is stranded on the rocks!',
+  miraFirst:
+    'MIRA: Ahoy! I am Mira, the Meridian’s mate! The storm threw me onto the rocks — throw me a line and I can climb down!',
+  miraNeedRope:
+    'MIRA: I need a rope! Throw me a line — I will catch it!',
+  miraSaved:
+    'MIRA: (catches the rope, hauls herself ashore) You saved me, keeper’s girl! Take my compass — it always points home.',
+  miraThanks:
+    'MIRA: The compass is yours, keeper’s girl. Come visit the Meridian when she sails again!',
+  ropeOnMira:
+    'NARA: (throws the rope — Mira catches it!) Hold on! Pull, pull!',
+  ropeOnRowboat:
+    'NARA: (ties the rope to the rowboat) The boat is beached fast. Mira is the one who needs the line.',
+  shipShore:
+    'NARA: The Meridian rides at anchor, her lamps lit at last. Her crew is safe — all but one.',
+  rowboatLook:
+    'NARA: The rowboat, beached by the storm. Too heavy to drag alone — and Mira is out on the rocks.',
+  chestLook:
+    'CHEST: A washed-ashore chest, stencilled MERIDIAN. Locked tight — the sea keeps its own.',
+  climbBack:
+    'NARA: Back up the cliff path to the lamp room.',
   win: 'THE LIGHT IS BACK! The ship turns for shore. Nara did it — the lantern lives again!',
   // The end shot's dialogue bar: a fresh line, never a repeat of the banner.
   winAfter:
-    'NARA: There she is — the ship, safe in the light! Pak Darma will want to hear this.',
+    'NARA: Mira is safe, the ship is home, and the lantern burns on. Pak Darma will want to hear this.',
   lampRoomArrive:
     'NARA: The great brass lamp. Cold, dark, and waiting. Oil it, strike it, light it.',
   shelfEmpty:
@@ -153,6 +218,10 @@ export const LINES = {
     'NARA: Flint — ready to strike a spark.',
   selectFish:
     'NARA: Dried fish — Kiki will trade for this.',
+  selectRope:
+    'NARA: Coiled rope — ready to throw to someone who needs a line.',
+  selectCompass:
+    'NARA: Captain’s compass — Mira’s thanks. It always points home.',
   clickHint: 'Click a glowing spot. Click an item, then a spot, to use it.',
 };
 
@@ -169,6 +238,8 @@ export const HOTSPOTS = {
     { id: 'kiki', label: 'Kiki the cat', verb: 'talk', x: 352, y: 505, r: 50 },
     { id: 'window', label: 'Rainy window', verb: 'look', x: 1105, y: 208, r: 58 },
     { id: 'doorUp', label: 'Stairs to the lamp room', verb: 'go', x: 90, y: 338, r: 60 },
+    { id: 'painting', label: 'Painting of the lighthouse', verb: 'look', x: 385, y: 162, r: 56 },
+    { id: 'clock', label: 'The old wall clock', verb: 'look', x: 790, y: 130, r: 34 },
   ],
   lamp: [
     { id: 'greatLamp', label: 'The great lamp', verb: 'use', x: 640, y: 285, r: 84 },
@@ -177,6 +248,18 @@ export const HOTSPOTS = {
     { id: 'logPage', label: 'Logbook page on the wall', verb: 'look', x: 222, y: 252, r: 50 },
     { id: 'seaWindow', label: 'Window to the sea', verb: 'look', x: 1125, y: 222, r: 58 },
     { id: 'stairsDown', label: 'Stairs down to the cottage', verb: 'go', x: 110, y: 445, r: 52 },
+    { id: 'rope', label: 'Coiled rope', verb: 'take', x: 980, y: 520, r: 40 },
+    { id: 'gauge', label: 'Brass pressure gauge', verb: 'look', x: 330, y: 180, r: 32 },
+    { id: 'cliffPath', label: 'Cliff path to the shore', verb: 'go', x: 1195, y: 505, r: 55 },
+  ],
+  // The rocky shore: the ship at anchor, Mira stranded on a rock in the
+  // surf, the beached rowboat, a washed-ashore chest, and the climb back.
+  shore: [
+    { id: 'mira', label: 'Mira, the stranded sailor', verb: 'talk', x: 900, y: 300, r: 60 },
+    { id: 'ship', label: 'The Meridian at anchor', verb: 'look', x: 840, y: 250, r: 72 },
+    { id: 'rowboat', label: 'The beached rowboat', verb: 'use', x: 340, y: 470, r: 56 },
+    { id: 'chest', label: 'Washed-ashore chest', verb: 'look', x: 1100, y: 500, r: 46 },
+    { id: 'climbBack', label: 'Climb back to the lamp room', verb: 'go', x: 140, y: 500, r: 52 },
   ],
 };
 
@@ -184,6 +267,14 @@ export const HOTSPOTS = {
 export const NARA_SPOT = {
   cottage: { x: 760, y: 500 },
   lamp: { x: 470, y: 490 },
+  shore: { x: 560, y: 500 },
+};
+
+// Where Mira stands on the shore: on her rock in the surf until she is
+// rescued, then on the sand beside Nara.
+export const MIRA_SPOT = {
+  rock: { x: 900, y: 340 },
+  sand: { x: 700, y: 500 },
 };
 
 // Where the keeper stands in the cottage.

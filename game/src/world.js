@@ -21,6 +21,12 @@ export function freshState() {
     sparkBurst: 0,
     // Visual only, set by the puzzle screenshot: the lamp mid-catch.
     igniting: false,
+    // The shore rescue: the rope is fetched in the lamp room, thrown to
+    // Mira on the rocks, and her compass is the keeper's thanks.
+    hasRope: false,
+    hasCompass: false,
+    talkedMira: false,
+    rescued: false,
     won: false,
     selectedItem: null,
     dialogue: LINES.intro,
@@ -28,23 +34,40 @@ export function freshState() {
 }
 
 // The inventory holds at most two objects at once: the fish is traded away
-// for the flint, so oil + fish becomes oil + flint.
+// for the flint, so oil + fish becomes oil + flint; the rope is fetched
+// only after the lamp is lit, when the oil is spent, and the compass
+// replaces the rope once it is thrown — so two slots always suffice.
 export function inventoryItems(state) {
   const held = [];
   if (state.hasOil) held.push('oil');
   if (state.hasFish) held.push('fish');
   if (state.hasFlint) held.push('flint');
+  if (state.hasRope) held.push('rope');
+  if (state.hasCompass) held.push('compass');
   return held.slice(0, 2);
 }
 
 export function hotspotsForScene(state) {
-  return HOTSPOTS[state.scene];
+  const spots = HOTSPOTS[state.scene];
+  if (state.scene === 'shore' && state.rescued) {
+    // After the rescue Mira stands on the sand beside Nara, so her ring
+    // moves with her — it must never circle empty water.
+    return spots.map((spot) =>
+      spot.id === 'mira'
+        ? { ...spot, label: 'Mira, safe ashore', x: 700, y: 458, r: 52 }
+        : spot,
+    );
+  }
+  return spots;
 }
 
-// The keeper's memory: his greeting changes with what Nara carries and
-// what she has already read.
+// The keeper's memory: his greeting changes with what Nara carries, what
+// she has already read, and what has happened since — the lamp burning,
+// the sailor on the rocks, the rescue.
 export function keeperLine(state) {
   if (!state.talkedKeeper) return LINES.keeperFirst;
+  if (state.won) return LINES.keeperWin;
+  if (state.lampLit) return LINES.keeperLampLit;
   if (state.readLogbook) return LINES.keeperAfterRead;
   if (state.hasOil && state.hasFlint) return LINES.keeperBoth;
   if (state.hasOil) return LINES.keeperOilOnly;
@@ -56,12 +79,16 @@ function takeItem(state, item) {
   if (item === 'oil') state.hasOil = true;
   if (item === 'fish') state.hasFish = true;
   if (item === 'flint') state.hasFlint = true;
+  if (item === 'rope') state.hasRope = true;
+  if (item === 'compass') state.hasCompass = true;
 }
 
 function dropItem(state, item) {
   if (item === 'oil') state.hasOil = false;
   if (item === 'fish') state.hasFish = false;
   if (item === 'flint') state.hasFlint = false;
+  if (item === 'rope') state.hasRope = false;
+  if (item === 'compass') state.hasCompass = false;
   if (state.selectedItem === item) state.selectedItem = null;
 }
 
@@ -112,6 +139,10 @@ export function doHotspot(state, id) {
     } else if (id === 'window') {
       state.dialogue = LINES.windowCottage;
       sound = 'thunder';
+    } else if (id === 'painting') {
+      state.dialogue = LINES.paintingLook;
+    } else if (id === 'clock') {
+      state.dialogue = LINES.clockLook;
     } else if (id === 'doorUp') {
       if (state.hasOil && state.hasFlint) {
         state.scene = 'lamp';
@@ -145,8 +176,7 @@ export function doHotspot(state, id) {
         sound = 'spark';
       } else {
         state.lampLit = true;
-        state.won = true;
-        state.dialogue = LINES.win;
+        state.dialogue = LINES.lampLit;
         sound = 'arpeggio';
       }
     } else if (used === 'flint' && !state.lampOiled) {
@@ -175,7 +205,65 @@ export function doHotspot(state, id) {
   } else if (id === 'stairsDown') {
     state.scene = 'cottage';
     state.selectedItem = null;
-    state.dialogue = LINES.keeperIdle;
+    // The keeper's greeting follows what has happened, so coming back
+    // down after the rescue never shows the old "lamp is dead" line.
+    state.dialogue = keeperLine(state);
+    sound = 'click';
+  } else if (id === 'rope') {
+    if (!state.lampLit) {
+      state.dialogue = LINES.ropeBeforeLamp;
+    } else if (!state.hasRope) {
+      takeItem(state, 'rope');
+      state.dialogue = LINES.takeRope;
+      sound = 'chime';
+    } else {
+      state.dialogue = LINES.nothingHere;
+    }
+  } else if (id === 'gauge') {
+    state.dialogue = LINES.gaugeLook;
+  } else if (id === 'cliffPath') {
+    if (!state.lampLit) {
+      state.dialogue = LINES.cliffPathLocked;
+    } else {
+      state.scene = 'shore';
+      state.selectedItem = null;
+      state.dialogue = LINES.shoreArrive;
+      sound = 'chime';
+    }
+  } else if (id === 'mira') {
+    // The rescue: the rope, thrown, is the only way to reach her.
+    if (state.rescued) {
+      state.dialogue = LINES.miraThanks;
+      sound = 'chime';
+    } else if (used === 'rope') {
+      dropItem(state, 'rope');
+      state.rescued = true;
+      takeItem(state, 'compass');
+      state.won = true;
+      state.dialogue = LINES.miraSaved;
+      sound = 'arpeggio';
+    } else if (!state.talkedMira) {
+      state.talkedMira = true;
+      state.dialogue = LINES.miraFirst;
+      sound = 'chime';
+    } else {
+      state.dialogue = LINES.miraNeedRope;
+    }
+  } else if (id === 'rowboat') {
+    if (used === 'rope') {
+      state.dialogue = LINES.ropeOnRowboat;
+    } else {
+      state.dialogue = LINES.rowboatLook;
+    }
+  } else if (id === 'ship') {
+    state.dialogue = LINES.shipShore;
+    sound = 'thunder';
+  } else if (id === 'chest') {
+    state.dialogue = LINES.chestLook;
+  } else if (id === 'climbBack') {
+    state.scene = 'lamp';
+    state.selectedItem = null;
+    state.dialogue = LINES.climbBack;
     sound = 'click';
   }
   return sound;
@@ -188,4 +276,6 @@ export function toggleSelectItem(state, itemId) {
   if (state.selectedItem === 'oil') state.dialogue = LINES.selectOil;
   if (state.selectedItem === 'flint') state.dialogue = LINES.selectFlint;
   if (state.selectedItem === 'fish') state.dialogue = LINES.selectFish;
+  if (state.selectedItem === 'rope') state.dialogue = LINES.selectRope;
+  if (state.selectedItem === 'compass') state.dialogue = LINES.selectCompass;
 }

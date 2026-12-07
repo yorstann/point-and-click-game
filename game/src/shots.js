@@ -43,16 +43,22 @@ export const SHOT_PRESETS = {
     grantBoth(state);
     state.dialogue = LINES.strikeFlint;
   },
-  // The win: the beam sweeps the sea and the ship is safe.
+  // The win, on the shore: the rope thrown, Mira safe on the sand beside
+  // Nara, the Meridian at anchor under the lamp's beam — a third
+  // location, a new character, and the rescue that ends the story. The
+  // inventory shows the flint and the captain's compass, Mira's thanks.
   end(state) {
-    state.scene = 'lamp';
+    state.scene = 'shore';
     state.readLogbook = true;
     state.lampOiled = true;
     state.wickTrimmed = true;
     state.lensTurned = true;
     state.lampLit = true;
+    state.rescued = true;
+    state.talkedMira = true;
+    state.hasFlint = true;
+    state.hasCompass = true;
     state.won = true;
-    grantBoth(state);
     // Fresh line in the dialogue bar — the banner carries the headline,
     // so the bar never repeats it.
     state.dialogue = LINES.winAfter;

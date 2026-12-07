@@ -146,15 +146,21 @@ function paintSea(ctx, x, y, w, h, t, lit) {
   ctx.quadraticCurveTo(sx, sy + 32, sx + 30, sy + 27);
   ctx.stroke();
   if (lit) {
-    // Portholes and the mast lamp, warm in the dark.
+    // Portholes and the mast lamp, warm in the dark. Each dot gets its
+    // own path: several arcs in one filled path would fill the triangle
+    // between the porthole row and the mast lamp.
     ctx.fillStyle = '#ffe9a8';
-    ctx.beginPath();
-    ctx.arc(sx - 24, sy + 6, 3, 0, Math.PI * 2);
-    ctx.arc(sx - 8, sy + 6, 3, 0, Math.PI * 2);
-    ctx.arc(sx + 8, sy + 6, 3, 0, Math.PI * 2);
-    ctx.arc(sx + 24, sy + 6, 3, 0, Math.PI * 2);
-    ctx.arc(sx, sy - 36, 4, 0, Math.PI * 2);
-    ctx.fill();
+    for (const [px, py, pr] of [
+      [sx - 24, sy + 6, 3],
+      [sx - 8, sy + 6, 3],
+      [sx + 8, sy + 6, 3],
+      [sx + 24, sy + 6, 3],
+      [sx, sy - 36, 4],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 }
 
@@ -661,6 +667,43 @@ export function paintLampRoom(ctx, state, t) {
   ctx.strokeStyle = PALETTE.woodDark;
   ctx.lineWidth = 6;
   ctx.strokeRect(60, 380, 100, 130);
+
+  // Cliff-path door, far right, below the sea window: the way down to
+  // the shore. A stone arch, a dark opening, and — once the lamp burns
+  // — a sliver of its light spilling down the steps.
+  ctx.fillStyle = '#2c3145';
+  ctx.beginPath();
+  ctx.moveTo(1150, 560);
+  ctx.lineTo(1150, 470);
+  ctx.quadraticCurveTo(1195, 430, 1240, 470);
+  ctx.lineTo(1240, 560);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.woodDark;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.fillStyle = '#0d101c';
+  ctx.beginPath();
+  ctx.moveTo(1162, 560);
+  ctx.lineTo(1162, 478);
+  ctx.quadraticCurveTo(1195, 448, 1228, 478);
+  ctx.lineTo(1228, 560);
+  ctx.closePath();
+  ctx.fill();
+  if (state.lampLit) {
+    ctx.fillStyle = 'rgba(255, 200, 110, 0.18)';
+    ctx.beginPath();
+    ctx.moveTo(1162, 560);
+    ctx.lineTo(1162, 500);
+    ctx.lineTo(1228, 500);
+    ctx.lineTo(1228, 560);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // Steps down inside the doorway.
+  ctx.fillStyle = '#3a3f52';
+  ctx.fillRect(1166, 520, 58, 8);
+  ctx.fillRect(1166, 540, 58, 8);
 
   // Brass pressure gauge on the wall, and a coiled rope on the floor.
   ctx.fillStyle = PALETTE.brass;

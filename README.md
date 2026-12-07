@@ -14,9 +14,10 @@ canvas; all sounds are synthesised with WebAudio.
 
 You are **Nara**, apprentice keeper of the old cliff lighthouse, on the
 night the great lamp dies — with a storm coming and a ship due before
-dawn. Relight the lamp.
+dawn. Relight the lamp, then go down to the shore: the beam shows a
+sailor stranded on the rocks.
 
-Two scenes, one story-driven puzzle chain:
+Three scenes, two story-driven puzzle chains:
 
 1. **The Keeper's Cottage** — talk to old keeper **Pak Darma** (he
    remembers what you already did), take the **oil can** from the shelf,
@@ -24,7 +25,12 @@ Two scenes, one story-driven puzzle chain:
    **Kiki the cat** by trading her the dried fish.
 2. **The Lamp Room** — climb the stairs, oil the great brass lamp, trim
    the wick, turn the lens wheel to the red mark, and strike the flint.
-   The beam sweeps the sea and the ship comes home.
+   The beam sweeps the sea and the ship comes home — but the light also
+   shows someone stranded on the rocks below.
+3. **The Rocky Shore** — take the **coiled rope** from the lamp room and
+   go down the cliff path. **Mira**, the Meridian's mate, is stranded on
+   a rock in the surf: throw her the rope, haul her ashore, and she
+   gives you her **captain's compass**. The ship is safe.
 
 Click a glowing spot to look, take, talk or use it. Click an item in
 the inventory strip, then a spot, to use the item there. `M` mutes the
@@ -47,6 +53,7 @@ states are driven by URL: `?shot=start`, `?shot=play`,
 - `game/src/random.js` — seeded RNG (mulberry32); no Math.random anywhere
 - `game/src/audio.js` — WebAudio synth sound effects
 - `game/src/art.js` — painted backgrounds and characters
+- `game/src/shore.js` — the rocky shore: tower, ship, Mira, beach
 - `game/src/world.js` — scenes, hotspots, puzzle state machine
 - `game/src/dialogue.js` — dialogue bar text and wrapping
 - `game/src/input.js` — mouse hover/click, cursors, hit-testing

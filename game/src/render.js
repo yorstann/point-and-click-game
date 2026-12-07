@@ -9,6 +9,7 @@ import {
   PALETTE, MARKER, ITEMS, LINES,
 } from './config.js';
 import { paintCottage, paintLampRoom } from './art.js';
+import { paintShore } from './shore.js';
 import { hotspotsForScene, inventoryItems } from './world.js';
 import { splitSpeaker, wrapText } from './dialogue.js';
 import { inventorySlots, MUTE_BUTTON } from './input.js';
@@ -64,6 +65,52 @@ export function drawItemIcon(ctx, itemId, x, y, size) {
     ctx.fillStyle = PALETTE.ink;
     ctx.beginPath();
     ctx.arc(-size * 0.28, -size * 0.03, size * 0.04, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (itemId === 'rope') {
+    // A coil of hemp rope: two concentric rings.
+    ctx.strokeStyle = '#c9a35a';
+    ctx.lineWidth = size * 0.1;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.16, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#8a6524';
+    ctx.lineWidth = size * 0.05;
+    ctx.beginPath();
+    ctx.moveTo(size * 0.3, size * 0.1);
+    ctx.quadraticCurveTo(size * 0.44, size * 0.3, size * 0.3, size * 0.4);
+    ctx.stroke();
+  } else if (itemId === 'compass') {
+    // A brass captain's compass: a ring, tick marks, a red needle.
+    ctx.fillStyle = PALETTE.brass;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = PALETTE.paper;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = size * 0.04;
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * size * 0.2, Math.sin(a) * size * 0.2);
+      ctx.lineTo(Math.cos(a) * size * 0.26, Math.sin(a) * size * 0.26);
+      ctx.stroke();
+    }
+    ctx.fillStyle = PALETTE.danger;
+    ctx.beginPath();
+    ctx.moveTo(0, -size * 0.2);
+    ctx.lineTo(size * 0.06, size * 0.04);
+    ctx.lineTo(-size * 0.06, size * 0.04);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = PALETTE.ink;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.05, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -131,7 +178,9 @@ function drawTitleBar(ctx, state, muted) {
   ctx.font = 'italic 16px Georgia, serif';
   const sceneName = state.scene === 'cottage'
     ? '— The Keeper’s Cottage'
-    : '— The Lamp Room';
+    : state.scene === 'lamp'
+      ? '— The Lamp Room'
+      : '— The Rocky Shore';
   ctx.fillText(sceneName, 268, 24);
   // Mute button.
   ctx.fillStyle = muted ? '#3a2a1a' : PALETTE.hudPanel;
@@ -243,7 +292,7 @@ function drawHoverLabel(ctx, pointer) {
 // The win banner: a slim ribbon just under the title bar, title only —
 // never a band across the middle, so the lamp and its sweeping beam stay
 // fully visible. The story line lives in the dialogue bar instead, so
-// no text is ever repeated.
+// no text is ever repeated. On the shore the banner names the rescue.
 function drawWinBanner(ctx, state) {
   if (!state.won) return;
   ctx.fillStyle = 'rgba(12, 20, 8, 0.62)';
@@ -255,7 +304,7 @@ function drawWinBanner(ctx, state) {
   ctx.font = 'bold 32px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('THE LIGHT IS BACK!', CANVAS_W / 2, 77);
+  ctx.fillText(state.scene === 'shore' ? 'THE SHIP IS SAFE!' : 'THE LIGHT IS BACK!', CANVAS_W / 2, 77);
   ctx.textAlign = 'left';
 }
 
@@ -263,7 +312,8 @@ function drawWinBanner(ctx, state) {
 export function drawFrame(ctx, state, pointer, sounds, t) {
   ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
   if (state.scene === 'cottage') paintCottage(ctx, state, t);
-  else paintLampRoom(ctx, state, t);
+  else if (state.scene === 'lamp') paintLampRoom(ctx, state, t);
+  else paintShore(ctx, state, t);
   for (const spot of hotspotsForScene(state)) {
     drawHotspotMarker(ctx, spot, t, pointer.hoverSpot === spot);
   }
