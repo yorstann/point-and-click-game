@@ -229,7 +229,20 @@ export const LINES = {
   sternLanternDone:
     'STERN LANTERN: Burning bright — the Meridian answers the lighthouse, light for light.',
   shipWin:
-    'KAPTEN BAYU: Light for light, keeper’s girl! Take my spyglass — for the next keeper who watches the sea. The Meridian sails home!',
+    'KAPTEN BAYU: The reef gap it is! Steady on the beam, and the Meridian threads the needle. Light for light, keeper’s girl — take my spyglass. The Meridian sails home!',
+  // The last beat: the way home is Nara's to choose. The compass is
+  // fitted and the lantern lit, so the captain hands her the spyglass —
+  // and the dawn sea offers two ways home. One is lit by their own beam.
+  captainChoiceReady:
+    'KAPTEN BAYU: Both mended — compass true, lantern lit! Now take my spyglass, keeper’s girl, and look: the way home is yours to choose.',
+  spyglassEarly:
+    'NARA: The spyglass is the captain’s — his to give, once the ship is mended.',
+  spyglassLook:
+    'NARA: (raises the spyglass) The dawn sea, close as my hand — a reef, black as ink… and a gap, lit gold by our own beam!',
+  captainChoice:
+    'KAPTEN BAYU: Two ways home — the reef gap, lit by our beam, or the open sea, still the storm’s. Choose.',
+  choiceOpen:
+    'KAPTEN BAYU: The open sea? No — the storm still owns it, and I will not lose this ship twice. The reef gap, keeper’s girl — the light shows the way.',
   captainWin:
     'KAPTEN BAYU: The spyglass is yours. When you watch the sea, think of us — and keep that lamp burning.',
   wheelLook:
@@ -287,6 +300,7 @@ export const GOALS = {
   lamp: 'GOAL: Light the great lamp',
   shore: 'GOAL: Throw the rope — bring Mira ashore',
   ship: 'GOAL: Mend the compass, light the stern lantern',
+  shipChoice: 'GOAL: Choose the way home',
   won: '✓ The Meridian sails home',
 };
 
@@ -299,6 +313,7 @@ export const HINTS = {
   lampReady: 'HINT: The logbook says it plain — trim the wick, turn the lens to the red mark, then strike.',
   shore: 'HINT: Take the coiled rope from the lamp room, then down the cliff path to the rocks.',
   ship: 'HINT: The binnacle needs a compass, and the stern lantern needs a flame. Both, and she sails.',
+  shipChoice: 'HINT: Raise the spyglass — the reef gap glows gold under our beam. The open sea is still the storm’s.',
   won: 'HINT: The Meridian sails home. The lantern has a new keeper’s tale.',
 };
 
@@ -341,12 +356,15 @@ export const HOTSPOTS = {
   // The Meridian's deck at dawn: Kapten Bayu by the wheel, the shattered
   // binnacle, the dark stern lantern, the great wheel, the dawn horizon
   // with the lighthouse, and the rope ladder back down to the rowboat.
+  // The spyglass ring only appears once the captain hands it over — the
+  // ship mended, the way home to choose.
   ship: [
     { id: 'captain', label: 'Kapten Bayu', verb: 'talk', x: 880, y: 440, r: 64 },
     { id: 'binnacle', label: 'Fit the compass', verb: 'use', x: 640, y: 420, r: 52 },
     { id: 'sternLantern', label: 'Light the stern lantern', verb: 'use', x: 260, y: 325, r: 48 },
     { id: 'wheel', label: 'The great wheel', verb: 'look', x: 1050, y: 380, r: 56 },
     { id: 'horizon', label: 'Dawn over the sea', verb: 'look', x: 130, y: 250, r: 60 },
+    { id: 'spyglass', label: 'Raise the spyglass', verb: 'look', x: 1080, y: 215, r: 56 },
     { id: 'rowboatBack', label: 'Row back to the shore', verb: 'go', x: 140, y: 480, r: 52 },
   ],
 };

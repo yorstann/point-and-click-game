@@ -4,7 +4,7 @@
 // Shot mode freezes time; live play runs on the animation clock.
 
 import { CANVAS_W, CANVAS_H } from './config.js';
-import { freshState, doHotspot, toggleSelectItem, hintFor } from './world.js';
+import { freshState, doHotspot, toggleSelectItem, hintFor, chooseWay } from './world.js';
 import { SoundBank } from './audio.js';
 import { Pointer } from './input.js';
 import { drawFrame } from './render.js';
@@ -41,6 +41,14 @@ const pointer = new Pointer(canvas, state, sounds, (kind, payload) => {
     sounds.ensureContext();
     sounds.click();
     toggleSelectItem(state, payload);
+    return;
+  }
+  if (kind === 'choice') {
+    sounds.ensureContext();
+    const sound = chooseWay(state, payload);
+    if (sound === 'arpeggio') sounds.lampArpeggio();
+    else if (sound === 'thunder') sounds.thunder();
+    else sounds.click();
     return;
   }
   if (kind === 'hotspot') {

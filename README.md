@@ -35,7 +35,10 @@ Four scenes, three story-driven puzzle chains:
    the wheel: the ship's binnacle compass is shattered and her stern
    lantern is dark. Fit Mira's compass into the binnacle, light the
    stern lantern with the flint, and the Meridian answers the
-   lighthouse, light for light. The captain's thanks is his **spyglass**.
+   lighthouse, light for light. The captain's thanks is his **spyglass**
+   — and the way home is yours to choose: raise the glass, find the
+   reef gap lit gold by your own beam, and sail it home. The open sea
+   is still the storm's, and the captain will say so.
 
 Click a glowing spot to look, take, talk or use it. Click an item in
 the inventory strip, then a spot, to use the item there. `M` mutes the

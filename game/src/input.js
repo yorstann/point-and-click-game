@@ -10,6 +10,20 @@ import { hotspotsForScene, inventoryItems } from './world.js';
 export const MUTE_BUTTON = { x: CANVAS_W - 116, y: 14, w: 102, h: 34 };
 export const HINT_BUTTON = { x: CANVAS_W - 226, y: 14, w: 96, h: 34 };
 
+// The two ways home, drawn in the dialogue bar while the captain's
+// question waits. Geometry must match drawChoiceButton in render.js.
+export const CHOICE_BUTTONS = {
+  reef: { x: 280, y: 640, w: 280, h: 26 },
+  open: { x: 720, y: 640, w: 280, h: 26 },
+};
+
+export function choiceAt(state, px, py) {
+  if (!state.choosing || state.won) return null;
+  if (pointInRect(px, py, CHOICE_BUTTONS.reef)) return 'reef';
+  if (pointInRect(px, py, CHOICE_BUTTONS.open)) return 'open';
+  return null;
+}
+
 export function inventorySlots(state) {
   const held = inventoryItems(state);
   const slots = [];
@@ -97,9 +111,11 @@ export class Pointer {
     this.hoverSlot = slot;
     this.canvas.style.cursor = pointInRect(p.x, p.y, MUTE_BUTTON) || pointInRect(p.x, p.y, HINT_BUTTON)
       ? 'pointer'
-      : slot
+      : choiceAt(this.state, p.x, p.y)
         ? 'pointer'
-        : cursorFor(spot);
+        : slot
+          ? 'pointer'
+          : cursorFor(spot);
   }
 
   click(event) {
@@ -110,6 +126,11 @@ export class Pointer {
     }
     if (pointInRect(p.x, p.y, MUTE_BUTTON)) {
       this.onAction('mute', null);
+      return;
+    }
+    const choice = choiceAt(this.state, p.x, p.y);
+    if (choice) {
+      this.onAction('choice', choice);
       return;
     }
     const slot = slotAt(this.state, p.x, p.y);

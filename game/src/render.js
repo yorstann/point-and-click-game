@@ -13,7 +13,7 @@ import { paintShore } from './shore.js';
 import { paintShipDeck } from './ship.js';
 import { hotspotsForScene, inventoryItems, goalLine } from './world.js';
 import { splitSpeaker, wrapText } from './dialogue.js';
-import { inventorySlots, MUTE_BUTTON, HINT_BUTTON } from './input.js';
+import { inventorySlots, MUTE_BUTTON, HINT_BUTTON, CHOICE_BUTTONS } from './input.js';
 
 // Small painted icons for the inventory slots, drawn in code.
 export function drawItemIcon(ctx, itemId, x, y, size) {
@@ -250,6 +250,22 @@ function drawDialogueBar(ctx, state) {
   ctx.strokeRect(16, DIALOG_TOP + 12, CANVAS_W - 32, DIALOG_H - 24);
   const { speaker, text } = splitSpeaker(state.dialogue);
   ctx.textBaseline = 'alphabetic';
+  if (state.choosing && !state.won) {
+    // The captain's question, one line, then the two ways home as
+    // buttons — the decision reads at a glance, even shrunk.
+    let y = DIALOG_TOP + 40;
+    if (speaker) {
+      ctx.fillStyle = PALETTE.accent;
+      ctx.font = 'bold 17px Georgia, serif';
+      ctx.fillText(speaker, 36, y);
+    }
+    ctx.fillStyle = PALETTE.textMain;
+    ctx.font = '20px Georgia, serif';
+    ctx.fillText(text, 36, DIALOG_TOP + 66);
+    drawChoiceButton(ctx, CHOICE_BUTTONS.reef, 'SAIL THE REEF GAP', true);
+    drawChoiceButton(ctx, CHOICE_BUTTONS.open, 'ROUND THE OPEN SEA', false);
+    return;
+  }
   let y = DIALOG_TOP + 44;
   if (speaker) {
     ctx.fillStyle = PALETTE.accent;
@@ -264,6 +280,112 @@ function drawDialogueBar(ctx, state) {
     ctx.fillText(line, 36, y);
     y += 27;
   }
+}
+
+function drawChoiceButton(ctx, rect, label, primary) {
+  ctx.fillStyle = primary ? PALETTE.brass : PALETTE.hudPanel;
+  roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 8);
+  ctx.fill();
+  ctx.strokeStyle = primary ? '#ffe9a8' : PALETTE.hudEdge;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = primary ? PALETTE.ink : PALETTE.textMain;
+  ctx.font = 'bold 14px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, rect.x + rect.w / 2, rect.y + rect.h / 2 + 1);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+}
+
+// The spyglass lens: when Nara raises the glass, the dawn sea comes close
+// — the reef black against the gold, the safe channel glowing under their
+// own beam, the Meridian's course dashed to the gap. The world outside
+// the lens dims; the deck and crew stay bright below it.
+function drawSpyglassLens(ctx, state) {
+  const cx = 640, cy = 240, r = 145;
+  ctx.save();
+  // The world outside the lens dims toward the lens rim — a vignette, so
+  // the sail, the tower and the beam keep their dawn colour instead of
+  // going flat grey under a flat dark wash.
+  const dim = ctx.createRadialGradient(cx, cy, r * 1.05, cx, cy, 720);
+  dim.addColorStop(0, 'rgba(8, 6, 12, 0)');
+  dim.addColorStop(0.55, 'rgba(8, 6, 12, 0.28)');
+  dim.addColorStop(1, 'rgba(8, 6, 12, 0.5)');
+  ctx.fillStyle = dim;
+  ctx.fillRect(0, 0, CANVAS_W, 440);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  const sea = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+  sea.addColorStop(0, '#f2c14e');
+  sea.addColorStop(0.5, '#7a8aa8');
+  sea.addColorStop(1, '#1d2f4a');
+  ctx.fillStyle = sea;
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  // The reef: black teeth across the lens, low in the water.
+  ctx.fillStyle = '#14100c';
+  ctx.beginPath();
+  ctx.moveTo(cx - r, cy + 95);
+  ctx.lineTo(cx - 70, cy + 30);
+  ctx.lineTo(cx - 25, cy + 75);
+  ctx.lineTo(cx + 15, cy + 35);
+  ctx.lineTo(cx + 75, cy + 85);
+  ctx.lineTo(cx + r, cy + 65);
+  ctx.lineTo(cx + r, cy + r);
+  ctx.lineTo(cx - r, cy + r);
+  ctx.closePath();
+  ctx.fill();
+  // The safe channel: a gold road through the reef, narrow at the gap
+  // and wide toward the viewer, lit by the beam — brighter once the gap
+  // is chosen and the Meridian sails it.
+  ctx.fillStyle = state.won ? 'rgba(255, 233, 168, 1)' : 'rgba(255, 233, 168, 0.9)';
+  ctx.beginPath();
+  ctx.moveTo(cx - 10, cy - 5);
+  ctx.lineTo(cx + 2, cy - 5);
+  ctx.lineTo(cx + 26, cy + r);
+  ctx.lineTo(cx - 34, cy + r);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 244, 214, 0.8)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 10, cy - 5);
+  ctx.lineTo(cx - 34, cy + r);
+  ctx.moveTo(cx + 2, cy - 5);
+  ctx.lineTo(cx + 26, cy + r);
+  ctx.stroke();
+  // The Meridian's course: a dashed gold line to the gap, and her sails
+  // small on the horizon, turning for it.
+  ctx.strokeStyle = 'rgba(255, 233, 168, 0.75)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.moveTo(cx - 100, cy + 110);
+  ctx.lineTo(cx - 6, cy - 5);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#f5ead2';
+  ctx.beginPath();
+  ctx.moveTo(cx - 118, cy + 104);
+  ctx.lineTo(cx - 106, cy + 76);
+  ctx.lineTo(cx - 94, cy + 104);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#3a2a1a';
+  ctx.fillRect(cx - 112, cy + 104, 24, 5);
+  ctx.restore();
+  // The brass ring, and its dark inner rim.
+  ctx.strokeStyle = PALETTE.brass;
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = PALETTE.brassDark;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r - 8, 0, Math.PI * 2);
+  ctx.stroke();
 }
 
 function drawInventoryStrip(ctx, state, hoverSlot) {
@@ -336,17 +458,18 @@ function drawHoverLabel(ctx, pointer) {
 
 // The win banner: a slim ribbon just under the title bar, title only —
 // never a band across the middle, so the lamp and its sweeping beam stay
-// fully visible. The story line lives in the dialogue bar instead, so
-// no text is ever repeated. On the ship the banner names the sailing home.
+// fully visible. Slimmer than v4's, so the dawn sky shows above it. The
+// story line lives in the dialogue bar instead, so no text is ever
+// repeated. On the ship the banner names the sailing home.
 function drawWinBanner(ctx, state) {
   if (!state.won) return;
-  ctx.fillStyle = 'rgba(12, 20, 8, 0.62)';
-  ctx.fillRect(0, 48, CANVAS_W, 56);
+  ctx.fillStyle = 'rgba(12, 20, 8, 0.5)';
+  ctx.fillRect(0, 48, CANVAS_W, 44);
   ctx.fillStyle = PALETTE.brass;
   ctx.fillRect(0, 48, CANVAS_W, 2);
-  ctx.fillRect(0, 102, CANVAS_W, 2);
+  ctx.fillRect(0, 90, CANVAS_W, 2);
   ctx.fillStyle = '#ffe9a8';
-  ctx.font = 'bold 32px Georgia, serif';
+  ctx.font = 'bold 28px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(
@@ -355,7 +478,7 @@ function drawWinBanner(ctx, state) {
       : state.scene === 'shore'
         ? 'THE SHIP IS SAFE!'
         : 'THE LIGHT IS BACK!',
-    CANVAS_W / 2, 77,
+    CANVAS_W / 2, 70,
   );
   ctx.textAlign = 'left';
 }
@@ -367,6 +490,7 @@ export function drawFrame(ctx, state, pointer, sounds, t) {
   else if (state.scene === 'lamp') paintLampRoom(ctx, state, t);
   else if (state.scene === 'ship') paintShipDeck(ctx, state, t);
   else paintShore(ctx, state, t);
+  if (state.spyglassRaised) drawSpyglassLens(ctx, state);
   for (const spot of hotspotsForScene(state)) {
     drawHotspotMarker(ctx, spot, t, pointer.hoverSpot === spot);
   }

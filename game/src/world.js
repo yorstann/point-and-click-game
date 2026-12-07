@@ -29,12 +29,16 @@ export function freshState() {
     rescued: false,
     // The Meridian's deck: the binnacle compass is shattered and the
     // stern lantern is dark. Fitting the compass and lighting the lantern
-    // — in either order — wins the game, and the captain's spyglass is
-    // the keeper's thanks.
+    // — in either order — earns the captain's spyglass, and then the way
+    // home is Nara's to choose: the reef gap, lit by their own beam, or
+    // the open sea, still the storm's. Only the reef gap wins.
     hasSpyglass: false,
     compassFitted: false,
     lanternLit: false,
     talkedCaptain: false,
+    choiceReady: false,
+    spyglassRaised: false,
+    choosing: false,
     won: false,
     selectedItem: null,
     dialogue: LINES.intro,
@@ -63,7 +67,9 @@ export function inventoryItems(state) {
 // step: once the lamp burns, the lamp room's goal is the shore.
 export function goalLine(state) {
   if (state.won) return GOALS.won;
-  if (state.scene === 'ship') return GOALS.ship;
+  if (state.scene === 'ship') {
+    return state.choosing || state.choiceReady ? GOALS.shipChoice : GOALS.ship;
+  }
   if (state.scene === 'shore') return state.rescued ? GOALS.ship : GOALS.shore;
   if (state.scene === 'lamp') return state.lampLit ? GOALS.shore : GOALS.lamp;
   return state.hasOil && state.hasFlint ? GOALS.cottageReady : GOALS.cottage;
@@ -72,7 +78,9 @@ export function goalLine(state) {
 // The contextual hint for the HINT button: the next step, never the answer.
 export function hintFor(state) {
   if (state.won) return HINTS.won;
-  if (state.scene === 'ship') return HINTS.ship;
+  if (state.scene === 'ship') {
+    return state.choosing || state.choiceReady ? HINTS.shipChoice : HINTS.ship;
+  }
   if (state.scene === 'shore') return state.rescued ? HINTS.ship : HINTS.shore;
   if (state.scene === 'lamp') {
     if (state.lampLit) return HINTS.shore;
@@ -91,6 +99,11 @@ export function hotspotsForScene(state) {
         ? { ...spot, label: 'Mira, safe ashore', x: 700, y: 458, r: 52 }
         : spot,
     );
+  }
+  if (state.scene === 'ship' && !state.choiceReady) {
+    // The spyglass is the captain's to give: its ring appears only once
+    // the ship is mended and the way home is hers to choose.
+    return spots.filter((spot) => spot.id !== 'spyglass');
   }
   return spots;
 }
@@ -128,14 +141,32 @@ function dropItem(state, item) {
   if (state.selectedItem === item) state.selectedItem = null;
 }
 
-// The win, checked after each of the ship's two steps: the compass fitted
-// AND the stern lantern lit, in either order, sails the Meridian home.
-function maybeWin(state) {
-  if (state.won || !state.compassFitted || !state.lanternLit) return null;
-  state.won = true;
+// The choice, reached after each of the ship's two steps: the compass
+// fitted AND the stern lantern lit, in either order, earns the captain's
+// spyglass — and the way home is Nara's to choose. The win itself waits
+// for the choice: only the reef gap sails her home.
+function maybeChoice(state) {
+  if (state.choiceReady || !state.compassFitted || !state.lanternLit) return null;
+  state.choiceReady = true;
   takeItem(state, 'spyglass');
-  state.dialogue = LINES.shipWin;
+  state.dialogue = LINES.captainChoiceReady;
   return 'arpeggio';
+}
+
+// The way home, chosen at the captain's question. The reef gap wins; the
+// open sea is refused, and the choice stays open — a consequence, never
+// a dead end. Returns the sound the action should play, or null.
+export function chooseWay(state, way) {
+  if (!state.choosing || state.won) return null;
+  if (way === 'reef') {
+    state.choosing = false;
+    state.won = true;
+    state.selectedItem = 'spyglass';
+    state.dialogue = LINES.shipWin;
+    return 'arpeggio';
+  }
+  state.dialogue = LINES.choiceOpen;
+  return 'thunder';
 }
 
 // One hotspot click. Returns the sound the action should play:
@@ -335,7 +366,7 @@ export function doHotspot(state, id) {
       dropItem(state, 'compass');
       state.compassFitted = true;
       state.dialogue = LINES.binnacleFit;
-      sound = maybeWin(state) || 'chime';
+      sound = maybeChoice(state) || 'chime';
     } else {
       state.dialogue = LINES.binnacleLook;
     }
@@ -345,9 +376,20 @@ export function doHotspot(state, id) {
     } else if (used === 'flint') {
       state.lanternLit = true;
       state.dialogue = LINES.sternLanternLit;
-      sound = maybeWin(state) || 'spark';
+      sound = maybeChoice(state) || 'spark';
     } else {
       state.dialogue = LINES.sternLanternLook;
+    }
+  } else if (id === 'spyglass') {
+    // The spyglass, raised: the dawn sea close as her hand, the reef and
+    // its lit gap — and the captain's question, waiting for an answer.
+    if (!state.choosing) {
+      state.choosing = true;
+      state.spyglassRaised = true;
+      state.dialogue = LINES.captainChoice;
+      sound = 'chime';
+    } else {
+      state.dialogue = LINES.captainChoice;
     }
   } else if (id === 'wheel') {
     state.dialogue = LINES.wheelLook;

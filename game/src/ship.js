@@ -320,10 +320,34 @@ function drawMast(ctx, x) {
   ctx.moveTo(x, 445);
   ctx.lineTo(x, 55);
   ctx.stroke();
-  // The furled sail: a bundle of cream canvas lashed to the yard.
-  ctx.fillStyle = '#d9c69a';
+  // The furled sail: cream canvas lashed to the yard in folds — a bundle
+  // with seams and rope lashings, shaded top and bottom, never a flat
+  // oval. Warm cream throughout, so it reads as canvas even at thumbnail
+  // size, and darker where the lens vignette falls on it.
+  ctx.fillStyle = '#eecf92';
   ctx.beginPath();
-  ctx.ellipse(x, 120, 86, 16, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, 120, 86, 20, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Fold seams: vertical strokes across the bundle.
+  ctx.strokeStyle = 'rgba(110, 78, 32, 0.9)';
+  ctx.lineWidth = 2.5;
+  for (const fx of [-56, -28, 0, 28, 56]) {
+    ctx.beginPath();
+    ctx.moveTo(x + fx, 104);
+    ctx.lineTo(x + fx, 136);
+    ctx.stroke();
+  }
+  // Rope lashings: three dark bands cinching the bundle.
+  ctx.fillStyle = '#4a3220';
+  for (const lx of [-52, 0, 52]) ctx.fillRect(x + lx - 4, 100, 8, 40);
+  // Top highlight and bottom shade, so the bundle has a round belly.
+  ctx.fillStyle = 'rgba(255, 240, 200, 0.55)';
+  ctx.beginPath();
+  ctx.ellipse(x, 112, 78, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(140, 100, 40, 0.45)';
+  ctx.beginPath();
+  ctx.ellipse(x, 132, 76, 8, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = PALETTE.deckDark;
   ctx.lineWidth = 3;

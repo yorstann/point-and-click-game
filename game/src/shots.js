@@ -16,9 +16,11 @@ function grantBoth(state) {
 
 export const SHOT_PRESETS = {
   // The finale, on the Meridian's deck at dawn — the cover: the compass
-  // fitted, the stern lantern lit, the ship answering the lighthouse,
-  // and Kapten Bayu handing Nara his spyglass. Three characters, six
-  // hotspots, and the win banner: the strongest shot leads the sheet.
+  // fitted, the stern lantern lit, the spyglass raised, and the captain's
+  // question waiting — two ways home, drawn as buttons, with the reef and
+  // its lit gap showing through the lens. The decision itself is the
+  // shot: three characters, seven hotspots, a choice, and a spyglass
+  // view no earlier version had.
   finale(state) {
     state.scene = 'ship';
     state.readLogbook = true;
@@ -31,11 +33,13 @@ export const SHOT_PRESETS = {
     state.talkedCaptain = true;
     state.compassFitted = true;
     state.lanternLit = true;
+    state.choiceReady = true;
+    state.spyglassRaised = true;
+    state.choosing = true;
     state.hasFlint = true;
     state.hasSpyglass = true;
     state.selectedItem = 'spyglass';
-    state.won = true;
-    state.dialogue = LINES.shipWin;
+    state.dialogue = LINES.captainChoice;
   },
   // The cottage at dusk: Pak Darma tells Nara what the lamp needs.
   start(state) {
