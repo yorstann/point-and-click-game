@@ -19,6 +19,8 @@ export function freshState() {
     lensTurned: false,
     lampLit: false,
     sparkBurst: 0,
+    // Visual only, set by the puzzle screenshot: the lamp mid-catch.
+    igniting: false,
     won: false,
     selectedItem: null,
     dialogue: LINES.intro,

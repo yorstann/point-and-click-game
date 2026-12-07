@@ -29,7 +29,9 @@ export const SHOT_PRESETS = {
     grantBoth(state);
     state.dialogue = LINES.lampRoomArrive;
   },
-  // The puzzle beat: the flint strikes, sparks fly, the wick catches.
+  // The puzzle beat: the flint strikes and the lamp catches — flame at
+  // the wick, the lens glowing, a first thin beam starting for the sea.
+  // A different moment from the cold dark lamp room, not just sparks.
   puzzle(state) {
     state.scene = 'lamp';
     state.readLogbook = true;
@@ -37,6 +39,7 @@ export const SHOT_PRESETS = {
     state.wickTrimmed = true;
     state.lensTurned = true;
     state.sparkBurst = 1;
+    state.igniting = true;
     grantBoth(state);
     state.dialogue = LINES.strikeFlint;
   },
@@ -50,7 +53,9 @@ export const SHOT_PRESETS = {
     state.lampLit = true;
     state.won = true;
     grantBoth(state);
-    state.dialogue = LINES.win;
+    // Fresh line in the dialogue bar — the banner carries the headline,
+    // so the bar never repeats it.
+    state.dialogue = LINES.winAfter;
   },
 };
 

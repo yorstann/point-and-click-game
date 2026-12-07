@@ -105,33 +105,55 @@ function paintSea(ctx, x, y, w, h, t, lit) {
     ctx.bezierCurveTo(x + w * 0.3, wy - 5 + sway, x + w * 0.6, wy + 5 + sway, x + w - 6, wy + sway);
     ctx.stroke();
   }
-  // The ship, small and dark, its lights out until the lamp answers.
-  // Drawn large enough to read through the window glass.
+  // The ship, big enough to read through the window glass: a dark hull
+  // with a cabin, a mast, and — once the lamp answers — warm lit
+  // portholes, a mast lamp, and a glow, so the payoff is seen, not told.
   const sx = x + w * 0.42;
   const sy = y + h * 0.62;
-  ctx.strokeStyle = 'rgba(220, 235, 250, 0.55)';
+  if (lit) warmGlow(ctx, sx, sy, 62, 0.45);
+  ctx.strokeStyle = lit ? 'rgba(255, 240, 200, 0.85)' : 'rgba(220, 235, 250, 0.55)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(sx - 34, sy);
-  ctx.lineTo(sx + 34, sy);
-  ctx.lineTo(sx + 24, sy + 12);
-  ctx.lineTo(sx - 24, sy + 12);
+  ctx.moveTo(sx - 46, sy);
+  ctx.lineTo(sx + 46, sy);
+  ctx.lineTo(sx + 34, sy + 14);
+  ctx.lineTo(sx - 34, sy + 14);
   ctx.closePath();
   ctx.stroke();
   ctx.fillStyle = '#0d1526';
   ctx.beginPath();
-  ctx.moveTo(sx - 34, sy);
-  ctx.lineTo(sx + 34, sy);
-  ctx.lineTo(sx + 24, sy + 12);
-  ctx.lineTo(sx - 24, sy + 12);
+  ctx.moveTo(sx - 46, sy);
+  ctx.lineTo(sx + 46, sy);
+  ctx.lineTo(sx + 34, sy + 14);
+  ctx.lineTo(sx - 34, sy + 14);
   ctx.closePath();
   ctx.fill();
-  ctx.fillRect(sx - 5, sy - 20, 10, 20);
+  // Cabin block and mast.
+  ctx.fillStyle = '#0d1526';
+  ctx.fillRect(sx - 14, sy - 18, 28, 18);
+  ctx.fillRect(sx - 3, sy - 34, 6, 34);
+  ctx.strokeStyle = lit ? 'rgba(255, 240, 200, 0.85)' : 'rgba(220, 235, 250, 0.55)';
+  ctx.strokeRect(sx - 14, sy - 18, 28, 18);
+  // White wake curling under the hull.
+  ctx.strokeStyle = 'rgba(220, 235, 250, 0.5)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(sx - 40, sy + 20);
+  ctx.quadraticCurveTo(sx, sy + 26, sx + 40, sy + 20);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(sx - 30, sy + 27);
+  ctx.quadraticCurveTo(sx, sy + 32, sx + 30, sy + 27);
+  ctx.stroke();
   if (lit) {
+    // Portholes and the mast lamp, warm in the dark.
     ctx.fillStyle = '#ffe9a8';
     ctx.beginPath();
-    ctx.arc(sx - 13, sy - 4, 3, 0, Math.PI * 2);
-    ctx.arc(sx + 10, sy - 4, 3, 0, Math.PI * 2);
+    ctx.arc(sx - 24, sy + 6, 3, 0, Math.PI * 2);
+    ctx.arc(sx - 8, sy + 6, 3, 0, Math.PI * 2);
+    ctx.arc(sx + 8, sy + 6, 3, 0, Math.PI * 2);
+    ctx.arc(sx + 24, sy + 6, 3, 0, Math.PI * 2);
+    ctx.arc(sx, sy - 36, 4, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -547,6 +569,29 @@ export function paintCottage(ctx, state, t) {
   vignette(ctx);
 }
 
+// Flint sparks at the wick, frozen mid-burst: a white flash, then long
+// bright streaks that read even at small size.
+function drawSparks(ctx, lx, ly) {
+  ctx.fillStyle = 'rgba(255, 250, 220, 0.95)';
+  ctx.beginPath();
+  ctx.arc(lx, ly + 52, 15, 0, Math.PI * 2);
+  ctx.fill();
+  const sRng = mulberry32(hashSeed('sparks'));
+  for (let i = 0; i < 26; i++) {
+    const a = sRng() * Math.PI * 2;
+    const d = 16 + sRng() * 62;
+    const sx = lx + Math.cos(a) * d;
+    const sy = ly + 52 + Math.sin(a) * d * 0.7;
+    ctx.strokeStyle = i % 3 === 0 ? '#fff8d0' : '#ffb347';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + Math.cos(a) * 12, sy + Math.sin(a) * 12);
+    ctx.stroke();
+  }
+  warmGlow(ctx, lx, ly + 52, 110, 0.6);
+}
+
 export function paintLampRoom(ctx, state, t) {
   const rng = mulberry32(hashSeed('lamproom'));
   // Curved tower walls, cold stone at night.
@@ -713,27 +758,40 @@ export function paintLampRoom(ctx, state, t) {
     ctx.lineTo(lx + 30, ly + 6);
     ctx.closePath();
     ctx.fill();
-  } else if (state.sparkBurst > 0) {
-    // Flint sparks at the wick, frozen mid-burst: a white flash, then long
-    // bright streaks that read even at small size.
-    ctx.fillStyle = 'rgba(255, 250, 220, 0.95)';
+  } else if (state.igniting) {
+    // The lamp catching: the wick is lit, the lens glows amber, and a
+    // first thin beam starts toward the sea window — a different moment
+    // from the cold dark lamp, and from the full win beam.
+    const flick = Math.sin(t * 6) * 3;
+    const flame = ctx.createRadialGradient(lx, ly + 42, 2, lx, ly + 42, 44);
+    flame.addColorStop(0, 'rgba(255, 246, 200, 0.95)');
+    flame.addColorStop(0.5, 'rgba(255, 190, 80, 0.7)');
+    flame.addColorStop(1, 'rgba(255, 150, 40, 0)');
+    ctx.fillStyle = flame;
     ctx.beginPath();
-    ctx.arc(lx, ly + 52, 15, 0, Math.PI * 2);
+    ctx.ellipse(lx, ly + 42 + flick, 20, 30, 0, 0, Math.PI * 2);
     ctx.fill();
-    const sRng = mulberry32(hashSeed('sparks'));
-    for (let i = 0; i < 26; i++) {
-      const a = sRng() * Math.PI * 2;
-      const d = 16 + sRng() * 62;
-      const sx = lx + Math.cos(a) * d;
-      const sy = ly + 52 + Math.sin(a) * d * 0.7;
-      ctx.strokeStyle = i % 3 === 0 ? '#fff8d0' : '#ffb347';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(sx + Math.cos(a) * 12, sy + Math.sin(a) * 12);
-      ctx.stroke();
-    }
-    warmGlow(ctx, lx, ly + 52, 110, 0.6);
+    warmGlow(ctx, lx, ly - 10, 240, 0.55);
+    // The lens catches the new light.
+    ctx.fillStyle = 'rgba(255, 220, 150, 0.55)';
+    ctx.beginPath();
+    ctx.arc(lx, ly - 10, 34, 0, Math.PI * 2);
+    ctx.fill();
+    // A thin first beam, narrower and lower than the win beam.
+    const thinBeam = ctx.createLinearGradient(lx, ly + 10, 1210, 225);
+    thinBeam.addColorStop(0, 'rgba(255, 230, 150, 0.5)');
+    thinBeam.addColorStop(1, 'rgba(255, 230, 150, 0.04)');
+    ctx.fillStyle = thinBeam;
+    ctx.beginPath();
+    ctx.moveTo(lx + 26, ly - 8);
+    ctx.lineTo(1210, 205);
+    ctx.lineTo(1210, 252);
+    ctx.lineTo(lx + 26, ly + 28);
+    ctx.closePath();
+    ctx.fill();
+    drawSparks(ctx, lx, ly);
+  } else if (state.sparkBurst > 0) {
+    drawSparks(ctx, lx, ly);
   } else {
     // Cold, dark lamp: a faint glint only.
     ctx.fillStyle = 'rgba(220, 230, 245, 0.25)';

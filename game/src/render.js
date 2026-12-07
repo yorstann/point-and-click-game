@@ -240,18 +240,22 @@ function drawHoverLabel(ctx, pointer) {
   ctx.fillText(label, x + 10, y + 14);
 }
 
+// The win banner: a slim ribbon just under the title bar, title only —
+// never a band across the middle, so the lamp and its sweeping beam stay
+// fully visible. The story line lives in the dialogue bar instead, so
+// no text is ever repeated.
 function drawWinBanner(ctx, state) {
   if (!state.won) return;
-  ctx.fillStyle = 'rgba(12, 20, 8, 0.55)';
-  ctx.fillRect(0, 150, CANVAS_W, 150);
+  ctx.fillStyle = 'rgba(12, 20, 8, 0.62)';
+  ctx.fillRect(0, 48, CANVAS_W, 56);
+  ctx.fillStyle = PALETTE.brass;
+  ctx.fillRect(0, 48, CANVAS_W, 2);
+  ctx.fillRect(0, 102, CANVAS_W, 2);
   ctx.fillStyle = '#ffe9a8';
-  ctx.font = 'bold 54px Georgia, serif';
+  ctx.font = 'bold 32px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('THE LIGHT IS BACK!', CANVAS_W / 2, 205);
-  ctx.fillStyle = PALETTE.textMain;
-  ctx.font = 'italic 24px Georgia, serif';
-  ctx.fillText('The ship turns for shore. Nara did it — the lantern lives again.', CANVAS_W / 2, 255);
+  ctx.fillText('THE LIGHT IS BACK!', CANVAS_W / 2, 77);
   ctx.textAlign = 'left';
 }
 

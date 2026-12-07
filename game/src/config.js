@@ -134,6 +134,9 @@ export const LINES = {
   lampLit:
     'NARA: The beam sweeps the sea — and there she is! The ship, safe in the light!',
   win: 'THE LIGHT IS BACK! The ship turns for shore. Nara did it — the lantern lives again!',
+  // The end shot's dialogue bar: a fresh line, never a repeat of the banner.
+  winAfter:
+    'NARA: There she is — the ship, safe in the light! Pak Darma will want to hear this.',
   lampRoomArrive:
     'NARA: The great brass lamp. Cold, dark, and waiting. Oil it, strike it, light it.',
   shelfEmpty:
@@ -154,24 +157,26 @@ export const LINES = {
 };
 
 // Hotspot geometry, in stage coordinates. Every hotspot is a circle the
-// player can see: a glowing ring drawn over a painted object.
+// player can see: a glowing ring drawn over a painted object. The ring is
+// drawn at 0.62 of r, so r is chosen to hug the object itself — the ring
+// sits ON what it names, never in empty space beside it.
 export const HOTSPOTS = {
   cottage: [
-    { id: 'keeper', label: 'Talk to Pak Darma', verb: 'talk', x: 930, y: 265, r: 78 },
-    { id: 'oilShelf', label: 'Oil can on the shelf', verb: 'take', x: 215, y: 272, r: 62 },
-    { id: 'logbook', label: 'Read the logbook', verb: 'look', x: 620, y: 430, r: 58 },
-    { id: 'fishTable', label: 'Dried fish on the table', verb: 'take', x: 500, y: 470, r: 52 },
-    { id: 'kiki', label: 'Kiki the cat', verb: 'talk', x: 350, y: 500, r: 56 },
-    { id: 'window', label: 'Rainy window', verb: 'look', x: 1100, y: 200, r: 66 },
-    { id: 'doorUp', label: 'Stairs to the lamp room', verb: 'go', x: 90, y: 330, r: 66 },
+    { id: 'keeper', label: 'Talk to Pak Darma', verb: 'talk', x: 930, y: 410, r: 72 },
+    { id: 'oilShelf', label: 'Oil can on the shelf', verb: 'take', x: 215, y: 256, r: 54 },
+    { id: 'logbook', label: 'Read the logbook', verb: 'look', x: 648, y: 412, r: 52 },
+    { id: 'fishTable', label: 'Dried fish on the table', verb: 'take', x: 500, y: 410, r: 46 },
+    { id: 'kiki', label: 'Kiki the cat', verb: 'talk', x: 352, y: 505, r: 50 },
+    { id: 'window', label: 'Rainy window', verb: 'look', x: 1105, y: 208, r: 58 },
+    { id: 'doorUp', label: 'Stairs to the lamp room', verb: 'go', x: 90, y: 338, r: 60 },
   ],
   lamp: [
-    { id: 'greatLamp', label: 'The great lamp', verb: 'use', x: 640, y: 260, r: 92 },
-    { id: 'lensWheel', label: 'Turn the lens wheel', verb: 'use', x: 850, y: 330, r: 58 },
-    { id: 'wick', label: 'Trim the wick', verb: 'use', x: 636, y: 372, r: 46 },
-    { id: 'logPage', label: 'Logbook page on the wall', verb: 'look', x: 220, y: 250, r: 56 },
-    { id: 'seaWindow', label: 'Window to the sea', verb: 'look', x: 1120, y: 220, r: 66 },
-    { id: 'stairsDown', label: 'Stairs down to the cottage', verb: 'go', x: 110, y: 470, r: 56 },
+    { id: 'greatLamp', label: 'The great lamp', verb: 'use', x: 640, y: 285, r: 84 },
+    { id: 'lensWheel', label: 'Turn the lens wheel', verb: 'use', x: 850, y: 330, r: 50 },
+    { id: 'wick', label: 'Trim the wick', verb: 'use', x: 640, y: 356, r: 36 },
+    { id: 'logPage', label: 'Logbook page on the wall', verb: 'look', x: 222, y: 252, r: 50 },
+    { id: 'seaWindow', label: 'Window to the sea', verb: 'look', x: 1125, y: 222, r: 58 },
+    { id: 'stairsDown', label: 'Stairs down to the cottage', verb: 'go', x: 110, y: 445, r: 52 },
   ],
 };
 
