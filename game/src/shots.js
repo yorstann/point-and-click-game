@@ -15,19 +15,34 @@ function grantBoth(state) {
 }
 
 export const SHOT_PRESETS = {
+  // The finale, on the Meridian's deck at dawn — the cover: the compass
+  // fitted, the stern lantern lit, the ship answering the lighthouse,
+  // and Kapten Bayu handing Nara his spyglass. Three characters, six
+  // hotspots, and the win banner: the strongest shot leads the sheet.
+  finale(state) {
+    state.scene = 'ship';
+    state.readLogbook = true;
+    state.lampOiled = true;
+    state.wickTrimmed = true;
+    state.lensTurned = true;
+    state.lampLit = true;
+    state.rescued = true;
+    state.talkedMira = true;
+    state.talkedCaptain = true;
+    state.compassFitted = true;
+    state.lanternLit = true;
+    state.hasFlint = true;
+    state.hasSpyglass = true;
+    state.selectedItem = 'spyglass';
+    state.won = true;
+    state.dialogue = LINES.shipWin;
+  },
   // The cottage at dusk: Pak Darma tells Nara what the lamp needs.
   start(state) {
     state.scene = 'cottage';
     state.talkedKeeper = true;
     grantBoth(state);
     state.dialogue = LINES.keeperBoth;
-  },
-  // The lamp room: Nara stands before the great brass lamp.
-  play(state) {
-    state.scene = 'lamp';
-    state.readLogbook = true;
-    grantBoth(state);
-    state.dialogue = LINES.lampRoomArrive;
   },
   // The puzzle beat: the flint strikes and the lamp catches — flame at
   // the wick, the lens glowing, a first thin beam starting for the sea.
@@ -43,10 +58,10 @@ export const SHOT_PRESETS = {
     grantBoth(state);
     state.dialogue = LINES.strikeFlint;
   },
-  // The win, on the shore: the rope thrown, Mira safe on the sand beside
-  // Nara, the Meridian at anchor under the lamp's beam — a third
-  // location, a new character, and the rescue that ends the story. The
-  // inventory shows the flint and the captain's compass, Mira's thanks.
+  // The rescue, on the shore: the rope thrown, Mira safe on the sand
+  // beside Nara, the Meridian at anchor under the lamp's beam — a third
+  // location, a new character, and the rescue that opens the last leg.
+  // Not the win any more: the ship still waits, and her captain, too.
   end(state) {
     state.scene = 'shore';
     state.readLogbook = true;
@@ -58,10 +73,7 @@ export const SHOT_PRESETS = {
     state.talkedMira = true;
     state.hasFlint = true;
     state.hasCompass = true;
-    state.won = true;
-    // Fresh line in the dialogue bar — the banner carries the headline,
-    // so the bar never repeats it.
-    state.dialogue = LINES.winAfter;
+    state.dialogue = LINES.miraSaved;
   },
 };
 
@@ -75,6 +87,6 @@ export function applyShot(state, name) {
 // Shot mode freezes the clock: a fixed time per shot name, so captures are
 // byte-identical between runs.
 export function shotTime(name, seed) {
-  const base = { start: 1.2, play: 2.1, puzzle: 1.6, end: 2.8 }[name] || 1.5;
+  const base = { start: 1.2, puzzle: 1.6, end: 2.8, finale: 3.4 }[name] || 1.5;
   return base + (seed % 5) * 0.07;
 }

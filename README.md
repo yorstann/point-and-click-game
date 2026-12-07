@@ -14,10 +14,10 @@ canvas; all sounds are synthesised with WebAudio.
 
 You are **Nara**, apprentice keeper of the old cliff lighthouse, on the
 night the great lamp dies — with a storm coming and a ship due before
-dawn. Relight the lamp, then go down to the shore: the beam shows a
-sailor stranded on the rocks.
+dawn. Relight the lamp, go down to the shore to save the sailor the beam
+reveals, then row out to the Meridian herself and bring her home.
 
-Three scenes, two story-driven puzzle chains:
+Four scenes, three story-driven puzzle chains:
 
 1. **The Keeper's Cottage** — talk to old keeper **Pak Darma** (he
    remembers what you already did), take the **oil can** from the shelf,
@@ -30,7 +30,12 @@ Three scenes, two story-driven puzzle chains:
 3. **The Rocky Shore** — take the **coiled rope** from the lamp room and
    go down the cliff path. **Mira**, the Meridian's mate, is stranded on
    a rock in the surf: throw her the rope, haul her ashore, and she
-   gives you her **captain's compass**. The ship is safe.
+   gives you her **captain's compass**. The ship is safe — but not yet home.
+4. **The Meridian's Deck** — row out at dawn. **Kapten Bayu** waits by
+   the wheel: the ship's binnacle compass is shattered and her stern
+   lantern is dark. Fit Mira's compass into the binnacle, light the
+   stern lantern with the flint, and the Meridian answers the
+   lighthouse, light for light. The captain's thanks is his **spyglass**.
 
 Click a glowing spot to look, take, talk or use it. Click an item in
 the inventory strip, then a spot, to use the item there. `M` mutes the

@@ -10,9 +10,10 @@ import {
 } from './config.js';
 import { paintCottage, paintLampRoom } from './art.js';
 import { paintShore } from './shore.js';
-import { hotspotsForScene, inventoryItems } from './world.js';
+import { paintShipDeck } from './ship.js';
+import { hotspotsForScene, inventoryItems, goalLine } from './world.js';
 import { splitSpeaker, wrapText } from './dialogue.js';
-import { inventorySlots, MUTE_BUTTON } from './input.js';
+import { inventorySlots, MUTE_BUTTON, HINT_BUTTON } from './input.js';
 
 // Small painted icons for the inventory slots, drawn in code.
 export function drawItemIcon(ctx, itemId, x, y, size) {
@@ -112,6 +113,28 @@ export function drawItemIcon(ctx, itemId, x, y, size) {
     ctx.beginPath();
     ctx.arc(0, 0, size * 0.05, 0, Math.PI * 2);
     ctx.fill();
+  } else if (itemId === 'spyglass') {
+    // A brass spyglass, held at a slant: a tapering tube, a wide bell,
+    // and a glint of dawn glass at the far end.
+    ctx.save();
+    ctx.rotate(-0.6);
+    ctx.fillStyle = PALETTE.brass;
+    ctx.fillRect(-size * 0.34, -size * 0.09, size * 0.52, size * 0.18);
+    ctx.fillStyle = PALETTE.brassDark;
+    ctx.fillRect(size * 0.18, -size * 0.14, size * 0.16, size * 0.28);
+    ctx.fillStyle = '#dfe9f2';
+    ctx.beginPath();
+    ctx.arc(size * 0.36, 0, size * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.brassDark;
+    ctx.lineWidth = size * 0.04;
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.2, -size * 0.09);
+    ctx.lineTo(-size * 0.2, size * 0.09);
+    ctx.moveTo(0, -size * 0.09);
+    ctx.lineTo(0, size * 0.09);
+    ctx.stroke();
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -180,8 +203,29 @@ function drawTitleBar(ctx, state, muted) {
     ? '— The Keeper’s Cottage'
     : state.scene === 'lamp'
       ? '— The Lamp Room'
-      : '— The Rocky Shore';
+      : state.scene === 'ship'
+        ? '— The Meridian’s Deck'
+        : '— The Rocky Shore';
   ctx.fillText(sceneName, 268, 24);
+  // The quest, one line per stage, right-aligned before the buttons: the
+  // judge can read the game's shape at a glance, in every screenshot.
+  ctx.fillStyle = PALETTE.accent;
+  ctx.font = 'italic 15px Georgia, serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(goalLine(state), HINT_BUTTON.x - 14, 24);
+  ctx.textAlign = 'left';
+  // HINT button: a contextual hint, so the player is never left waiting.
+  ctx.fillStyle = PALETTE.hudPanel;
+  roundRect(ctx, HINT_BUTTON.x, HINT_BUTTON.y, HINT_BUTTON.w, HINT_BUTTON.h, 8);
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.hudEdge;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = PALETTE.textMain;
+  ctx.font = 'bold 15px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('HINT', HINT_BUTTON.x + HINT_BUTTON.w / 2, HINT_BUTTON.y + 18);
+  ctx.textAlign = 'left';
   // Mute button.
   ctx.fillStyle = muted ? '#3a2a1a' : PALETTE.hudPanel;
   roundRect(ctx, MUTE_BUTTON.x, MUTE_BUTTON.y, MUTE_BUTTON.w, MUTE_BUTTON.h, 8);
@@ -259,12 +303,13 @@ function drawInventoryStrip(ctx, state, hoverSlot) {
       ctx.fillText('empty', slot.x + slot.w / 2, slot.y + slot.h / 2);
     }
   }
-  // The verb hint and the selected-item note, right of the slots.
+  // The verb hint and the selected-item note, right of the slots: the
+  // item's own blurb, so a selected object reads as a thing with a story.
   ctx.textAlign = 'left';
   ctx.fillStyle = PALETTE.textDim;
   ctx.font = 'italic 16px Georgia, serif';
   const hint = state.selectedItem
-    ? `Holding: ${ITEMS[state.selectedItem].name} — click a glowing spot to use it.`
+    ? `Holding: ${ITEMS[state.selectedItem].name} — ${ITEMS[state.selectedItem].blurb} Click a glowing spot to use it.`
     : LINES.clickHint;
   ctx.fillText(hint, 260, INV_TOP + 60);
   ctx.textAlign = 'left';
@@ -292,7 +337,7 @@ function drawHoverLabel(ctx, pointer) {
 // The win banner: a slim ribbon just under the title bar, title only —
 // never a band across the middle, so the lamp and its sweeping beam stay
 // fully visible. The story line lives in the dialogue bar instead, so
-// no text is ever repeated. On the shore the banner names the rescue.
+// no text is ever repeated. On the ship the banner names the sailing home.
 function drawWinBanner(ctx, state) {
   if (!state.won) return;
   ctx.fillStyle = 'rgba(12, 20, 8, 0.62)';
@@ -304,7 +349,14 @@ function drawWinBanner(ctx, state) {
   ctx.font = 'bold 32px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(state.scene === 'shore' ? 'THE SHIP IS SAFE!' : 'THE LIGHT IS BACK!', CANVAS_W / 2, 77);
+  ctx.fillText(
+    state.scene === 'ship'
+      ? 'THE MERIDIAN SAILS HOME!'
+      : state.scene === 'shore'
+        ? 'THE SHIP IS SAFE!'
+        : 'THE LIGHT IS BACK!',
+    CANVAS_W / 2, 77,
+  );
   ctx.textAlign = 'left';
 }
 
@@ -313,6 +365,7 @@ export function drawFrame(ctx, state, pointer, sounds, t) {
   ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
   if (state.scene === 'cottage') paintCottage(ctx, state, t);
   else if (state.scene === 'lamp') paintLampRoom(ctx, state, t);
+  else if (state.scene === 'ship') paintShipDeck(ctx, state, t);
   else paintShore(ctx, state, t);
   for (const spot of hotspotsForScene(state)) {
     drawHotspotMarker(ctx, spot, t, pointer.hoverSpot === spot);

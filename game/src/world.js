@@ -3,7 +3,7 @@
 // thing, every step of the story chain is a flag, and the keeper remembers
 // what Nara already did.
 
-import { LINES, HOTSPOTS } from './config.js';
+import { LINES, HOTSPOTS, GOALS, HINTS } from './config.js';
 
 export function freshState() {
   return {
@@ -27,6 +27,14 @@ export function freshState() {
     hasCompass: false,
     talkedMira: false,
     rescued: false,
+    // The Meridian's deck: the binnacle compass is shattered and the
+    // stern lantern is dark. Fitting the compass and lighting the lantern
+    // — in either order — wins the game, and the captain's spyglass is
+    // the keeper's thanks.
+    hasSpyglass: false,
+    compassFitted: false,
+    lanternLit: false,
+    talkedCaptain: false,
     won: false,
     selectedItem: null,
     dialogue: LINES.intro,
@@ -36,7 +44,9 @@ export function freshState() {
 // The inventory holds at most two objects at once: the fish is traded away
 // for the flint, so oil + fish becomes oil + flint; the rope is fetched
 // only after the lamp is lit, when the oil is spent, and the compass
-// replaces the rope once it is thrown — so two slots always suffice.
+// replaces the rope once it is thrown — so two slots always suffice. On
+// the ship the compass is fitted into the binnacle, and the captain's
+// spyglass takes its place once the lantern is lit and the ship is won.
 export function inventoryItems(state) {
   const held = [];
   if (state.hasOil) held.push('oil');
@@ -44,7 +54,31 @@ export function inventoryItems(state) {
   if (state.hasFlint) held.push('flint');
   if (state.hasRope) held.push('rope');
   if (state.hasCompass) held.push('compass');
+  if (state.hasSpyglass) held.push('spyglass');
   return held.slice(0, 2);
+}
+
+// The quest line for the title bar: one line per stage, so the game's
+// shape reads at a glance in every screenshot. It always names the NEXT
+// step: once the lamp burns, the lamp room's goal is the shore.
+export function goalLine(state) {
+  if (state.won) return GOALS.won;
+  if (state.scene === 'ship') return GOALS.ship;
+  if (state.scene === 'shore') return state.rescued ? GOALS.ship : GOALS.shore;
+  if (state.scene === 'lamp') return state.lampLit ? GOALS.shore : GOALS.lamp;
+  return state.hasOil && state.hasFlint ? GOALS.cottageReady : GOALS.cottage;
+}
+
+// The contextual hint for the HINT button: the next step, never the answer.
+export function hintFor(state) {
+  if (state.won) return HINTS.won;
+  if (state.scene === 'ship') return HINTS.ship;
+  if (state.scene === 'shore') return state.rescued ? HINTS.ship : HINTS.shore;
+  if (state.scene === 'lamp') {
+    if (state.lampLit) return HINTS.shore;
+    return state.lampOiled ? HINTS.lampReady : HINTS.lampDry;
+  }
+  return state.hasOil && state.hasFlint ? HINTS.cottageReady : HINTS.cottage;
 }
 
 export function hotspotsForScene(state) {
@@ -81,6 +115,7 @@ function takeItem(state, item) {
   if (item === 'flint') state.hasFlint = true;
   if (item === 'rope') state.hasRope = true;
   if (item === 'compass') state.hasCompass = true;
+  if (item === 'spyglass') state.hasSpyglass = true;
 }
 
 function dropItem(state, item) {
@@ -89,7 +124,18 @@ function dropItem(state, item) {
   if (item === 'flint') state.hasFlint = false;
   if (item === 'rope') state.hasRope = false;
   if (item === 'compass') state.hasCompass = false;
+  if (item === 'spyglass') state.hasSpyglass = false;
   if (state.selectedItem === item) state.selectedItem = null;
+}
+
+// The win, checked after each of the ship's two steps: the compass fitted
+// AND the stern lantern lit, in either order, sails the Meridian home.
+function maybeWin(state) {
+  if (state.won || !state.compassFitted || !state.lanternLit) return null;
+  state.won = true;
+  takeItem(state, 'spyglass');
+  state.dialogue = LINES.shipWin;
+  return 'arpeggio';
 }
 
 // One hotspot click. Returns the sound the action should play:
@@ -239,7 +285,6 @@ export function doHotspot(state, id) {
       dropItem(state, 'rope');
       state.rescued = true;
       takeItem(state, 'compass');
-      state.won = true;
       state.dialogue = LINES.miraSaved;
       sound = 'arpeggio';
     } else if (!state.talkedMira) {
@@ -250,13 +295,19 @@ export function doHotspot(state, id) {
       state.dialogue = LINES.miraNeedRope;
     }
   } else if (id === 'rowboat') {
-    if (used === 'rope') {
+    if (state.rescued) {
+      // The rescue is done: the rowboat rows Nara out to the Meridian.
+      state.scene = 'ship';
+      state.selectedItem = null;
+      state.dialogue = LINES.rowboatRow;
+      sound = 'chime';
+    } else if (used === 'rope') {
       state.dialogue = LINES.ropeOnRowboat;
     } else {
       state.dialogue = LINES.rowboatLook;
     }
   } else if (id === 'ship') {
-    state.dialogue = LINES.shipShore;
+    state.dialogue = state.rescued ? LINES.shipShoreReady : LINES.shipShore;
     sound = 'thunder';
   } else if (id === 'chest') {
     state.dialogue = LINES.chestLook;
@@ -264,6 +315,49 @@ export function doHotspot(state, id) {
     state.scene = 'lamp';
     state.selectedItem = null;
     state.dialogue = LINES.climbBack;
+    sound = 'click';
+  } else if (id === 'captain') {
+    // Kapten Bayu, the Meridian's captain, waiting by the wheel.
+    if (state.won) {
+      state.dialogue = LINES.captainWin;
+      sound = 'chime';
+    } else if (!state.talkedCaptain) {
+      state.talkedCaptain = true;
+      state.dialogue = LINES.captainFirst;
+      sound = 'chime';
+    } else {
+      state.dialogue = LINES.captainIdle;
+    }
+  } else if (id === 'binnacle') {
+    if (state.compassFitted) {
+      state.dialogue = LINES.binnacleDone;
+    } else if (used === 'compass') {
+      dropItem(state, 'compass');
+      state.compassFitted = true;
+      state.dialogue = LINES.binnacleFit;
+      sound = maybeWin(state) || 'chime';
+    } else {
+      state.dialogue = LINES.binnacleLook;
+    }
+  } else if (id === 'sternLantern') {
+    if (state.lanternLit) {
+      state.dialogue = LINES.sternLanternDone;
+    } else if (used === 'flint') {
+      state.lanternLit = true;
+      state.dialogue = LINES.sternLanternLit;
+      sound = maybeWin(state) || 'spark';
+    } else {
+      state.dialogue = LINES.sternLanternLook;
+    }
+  } else if (id === 'wheel') {
+    state.dialogue = LINES.wheelLook;
+  } else if (id === 'horizon') {
+    state.dialogue = LINES.horizonLook;
+    sound = 'thunder';
+  } else if (id === 'rowboatBack') {
+    state.scene = 'shore';
+    state.selectedItem = null;
+    state.dialogue = LINES.shipBack;
     sound = 'click';
   }
   return sound;
@@ -278,4 +372,5 @@ export function toggleSelectItem(state, itemId) {
   if (state.selectedItem === 'fish') state.dialogue = LINES.selectFish;
   if (state.selectedItem === 'rope') state.dialogue = LINES.selectRope;
   if (state.selectedItem === 'compass') state.dialogue = LINES.selectCompass;
+  if (state.selectedItem === 'spyglass') state.dialogue = LINES.selectSpyglass;
 }

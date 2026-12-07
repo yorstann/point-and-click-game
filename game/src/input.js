@@ -8,6 +8,7 @@ import { CANVAS_W, CANVAS_H, INV_TOP, INV_H, ITEMS } from './config.js';
 import { hotspotsForScene, inventoryItems } from './world.js';
 
 export const MUTE_BUTTON = { x: CANVAS_W - 116, y: 14, w: 102, h: 34 };
+export const HINT_BUTTON = { x: CANVAS_W - 226, y: 14, w: 96, h: 34 };
 
 export function inventorySlots(state) {
   const held = inventoryItems(state);
@@ -88,13 +89,13 @@ export class Pointer {
     const p = this.toStage(event);
     this.mouse = p;
     const spot = hotspotAt(this.state, p.x, p.y);
-    const slot = pointInRect(p.x, p.y, MUTE_BUTTON)
+    const slot = pointInRect(p.x, p.y, MUTE_BUTTON) || pointInRect(p.x, p.y, HINT_BUTTON)
       ? null
       : slotAt(this.state, p.x, p.y);
     if (spot && spot !== this.hoverSpot) this.sounds.hover();
     this.hoverSpot = spot;
     this.hoverSlot = slot;
-    this.canvas.style.cursor = pointInRect(p.x, p.y, MUTE_BUTTON)
+    this.canvas.style.cursor = pointInRect(p.x, p.y, MUTE_BUTTON) || pointInRect(p.x, p.y, HINT_BUTTON)
       ? 'pointer'
       : slot
         ? 'pointer'
@@ -103,6 +104,10 @@ export class Pointer {
 
   click(event) {
     const p = this.toStage(event);
+    if (pointInRect(p.x, p.y, HINT_BUTTON)) {
+      this.onAction('hint', null);
+      return;
+    }
     if (pointInRect(p.x, p.y, MUTE_BUTTON)) {
       this.onAction('mute', null);
       return;

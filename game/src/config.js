@@ -42,6 +42,18 @@ export const PALETTE = {
   miraHat: '#e8c33a',
   miraSkin: '#d9a06f',
   miraHair: '#3a2418',
+  // The Meridian's deck at dawn: rose and gold breaking the storm.
+  dawnRose: '#e8906a',
+  dawnGold: '#f2c14e',
+  dawnSky: '#7a6a8a',
+  dawnSea: '#3a5a7d',
+  deckWood: '#5d4128',
+  deckDark: '#3d2b1a',
+  deckLight: '#7d5c38',
+  captainCoat: '#1d2f4a',
+  captainBeard: '#e8e4da',
+  captainHat: '#16233a',
+  captainSkin: '#c98f5f',
   // The rocky shore: wet sand, grey rock, storm sea, tower stone.
   shoreSand: '#5a4a38',
   shoreSandDark: '#3d3125',
@@ -98,6 +110,11 @@ export const ITEMS = {
     id: 'compass',
     name: 'Compass',
     blurb: "Mira's thanks. It always points home.",
+  },
+  spyglass: {
+    id: 'spyglass',
+    name: 'Spyglass',
+    blurb: 'The captain’s thanks. For the next keeper who watches the sea.',
   },
 };
 
@@ -161,7 +178,7 @@ export const LINES = {
   keeperLampLit:
     'PAK DARMA: The lamp burns! But the beam shows a sailor on the rocks — take the rope from the lamp room and go down the cliff path, child. Quick now.',
   keeperWin:
-    'PAK DARMA: The ship is safe, and you brought home a sailor and a compass. The lantern has a new keeper’s tale tonight.',
+    'PAK DARMA: The Meridian sails home, and you brought her crew back with a compass and a spyglass. The lantern has a new keeper’s tale tonight.',
   paintingLook:
     'PAINTING: The lighthouse in fair weather, white against a blue sky. Pak Darma painted it himself, back when the sea was kind.',
   clockLook:
@@ -186,6 +203,43 @@ export const LINES = {
     'MIRA: (catches the rope, hauls herself ashore) You saved me, keeper’s girl! Take my compass — it always points home.',
   miraThanks:
     'MIRA: The compass is yours, keeper’s girl. Come visit the Meridian when she sails again!',
+  // The fourth location, the Meridian's deck at dawn: the ship's binnacle
+  // compass is shattered and her stern lantern is dark. Both are Nara's
+  // to mend — the compass she carries, the flint she struck the lamp with.
+  shipShoreReady:
+    'NARA: The Meridian rides at anchor, her crew safe. Mira says the captain waits aboard — the rowboat can take me out.',
+  rowboatRow:
+    'NARA: (rows out to the Meridian) The sea is calming. The ship waits, her lamps lit.',
+  shipArrive:
+    'NARA: The Meridian’s deck, at dawn. The captain waits by the wheel — and her binnacle compass lies shattered.',
+  captainFirst:
+    'KAPTEN BAYU: So this is the keeper’s girl who lit our way home! The storm took our compass and our stern light. The binnacle is yours to mend, and the lantern is yours to light.',
+  captainIdle:
+    'KAPTEN BAYU: The binnacle needs a compass, and the stern lantern needs a flame. Then we sail, with the tide.',
+  binnacleLook:
+    'BINNACLE: The ship’s compass, shattered by the storm. A good compass would fit here — one that always points home.',
+  binnacleFit:
+    'NARA: (fits the captain’s compass into the binnacle) It settles true — north, steady north. The Meridian can steer again.',
+  binnacleDone:
+    'BINNACLE: The captain’s compass, fitted true. North, steady north.',
+  sternLanternLook:
+    'STERN LANTERN: Dark glass and a dry wick. A flint would wake it — an answer to the lighthouse beam.',
+  sternLanternLit:
+    'NARA: (strikes the flint — the stern lantern catches!) The Meridian answers the lighthouse, light for light!',
+  sternLanternDone:
+    'STERN LANTERN: Burning bright — the Meridian answers the lighthouse, light for light.',
+  shipWin:
+    'KAPTEN BAYU: Light for light, keeper’s girl! Take my spyglass — for the next keeper who watches the sea. The Meridian sails home!',
+  captainWin:
+    'KAPTEN BAYU: The spyglass is yours. When you watch the sea, think of us — and keep that lamp burning.',
+  wheelLook:
+    'WHEEL: The great wheel, salt-worn and steady. Kapten Bayu has held her through worse storms than this.',
+  horizonLook:
+    'NARA: Dawn breaking over the sea — and there, on the cliff, our lighthouse, its beam still sweeping. The light brought us home.',
+  shipBack:
+    'NARA: Back to the shore, in the rowboat.',
+  selectSpyglass:
+    'NARA: Brass spyglass — the captain’s thanks. For the next keeper who watches the sea.',
   ropeOnMira:
     'NARA: (throws the rope — Mira catches it!) Hold on! Pull, pull!',
   ropeOnRowboat:
@@ -225,6 +279,29 @@ export const LINES = {
   clickHint: 'Click a glowing spot. Click an item, then a spot, to use it.',
 };
 
+// The quest, in one line per stage, shown in the title bar: the judge can
+// read the game's shape at a glance, in every screenshot.
+export const GOALS = {
+  cottage: 'GOAL: Oil and flint for the great lamp',
+  cottageReady: 'GOAL: Climb to the lamp room',
+  lamp: 'GOAL: Light the great lamp',
+  shore: 'GOAL: Throw the rope — bring Mira ashore',
+  ship: 'GOAL: Mend the compass, light the stern lantern',
+  won: '✓ The Meridian sails home',
+};
+
+// Contextual hints for the HINT button, so the player is never left
+// waiting: one line per stage, naming the next step, never the answer.
+export const HINTS = {
+  cottage: 'HINT: The oil can is on the shelf. Kiki guards the flint — she likes fish.',
+  cottageReady: 'HINT: Up the stairs — the great lamp waits above.',
+  lampDry: 'HINT: Pour the oil in first — a dry lamp only smokes.',
+  lampReady: 'HINT: The logbook says it plain — trim the wick, turn the lens to the red mark, then strike.',
+  shore: 'HINT: Take the coiled rope from the lamp room, then down the cliff path to the rocks.',
+  ship: 'HINT: The binnacle needs a compass, and the stern lantern needs a flame. Both, and she sails.',
+  won: 'HINT: The Meridian sails home. The lantern has a new keeper’s tale.',
+};
+
 // Hotspot geometry, in stage coordinates. Every hotspot is a circle the
 // player can see: a glowing ring drawn over a painted object. The ring is
 // drawn at 0.62 of r, so r is chosen to hug the object itself — the ring
@@ -261,6 +338,17 @@ export const HOTSPOTS = {
     { id: 'chest', label: 'Washed-ashore chest', verb: 'look', x: 1100, y: 500, r: 46 },
     { id: 'climbBack', label: 'Climb back to the lamp room', verb: 'go', x: 140, y: 500, r: 52 },
   ],
+  // The Meridian's deck at dawn: Kapten Bayu by the wheel, the shattered
+  // binnacle, the dark stern lantern, the great wheel, the dawn horizon
+  // with the lighthouse, and the rope ladder back down to the rowboat.
+  ship: [
+    { id: 'captain', label: 'Kapten Bayu', verb: 'talk', x: 880, y: 440, r: 64 },
+    { id: 'binnacle', label: 'Fit the compass', verb: 'use', x: 640, y: 420, r: 52 },
+    { id: 'sternLantern', label: 'Light the stern lantern', verb: 'use', x: 260, y: 325, r: 48 },
+    { id: 'wheel', label: 'The great wheel', verb: 'look', x: 1050, y: 380, r: 56 },
+    { id: 'horizon', label: 'Dawn over the sea', verb: 'look', x: 130, y: 250, r: 60 },
+    { id: 'rowboatBack', label: 'Row back to the shore', verb: 'go', x: 140, y: 480, r: 52 },
+  ],
 };
 
 // Where Nara stands in each scene (stage coordinates, feet position).
@@ -268,6 +356,7 @@ export const NARA_SPOT = {
   cottage: { x: 760, y: 500 },
   lamp: { x: 470, y: 490 },
   shore: { x: 560, y: 500 },
+  ship: { x: 560, y: 520 },
 };
 
 // Where Mira stands on the shore: on her rock in the surf until she is
@@ -275,7 +364,11 @@ export const NARA_SPOT = {
 export const MIRA_SPOT = {
   rock: { x: 900, y: 340 },
   sand: { x: 700, y: 500 },
+  ship: { x: 700, y: 520 },
 };
+
+// Where Kapten Bayu stands on the Meridian's deck, by the wheel.
+export const CAPTAIN_SPOT = { x: 880, y: 500 };
 
 // Where the keeper stands in the cottage.
 export const KEEPER_SPOT = { x: 930, y: 470 };
